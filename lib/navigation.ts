@@ -18,10 +18,10 @@ export function headerNavigation(terraceEnabled: boolean): NavItem[] {
 }
 
 /** Footer links. */
-export function footerNavigation(terraceEnabled: boolean): NavItem[] {
+export function footerNavigation(terraceEnabled: boolean, visitLabel = 'Find us'): NavItem[] {
   return [
     { href: '/menu/', label: 'Menu' },
-    { href: '/#find-us', label: 'Find us' },
+    ...(visitLabel ? [{ href: '/#find-us', label: visitLabel }] : []),
     ...(terraceEnabled ? [{ href: '/#terrace', label: 'Terrace' }] : []),
     { href: '/#before-you-come', label: 'FAQs' },
     { href: '/contact/', label: 'Enquiries' },

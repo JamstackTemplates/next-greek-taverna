@@ -91,6 +91,23 @@ export function validateHours(hours: readonly OpeningHours[]): string[] {
   return problems;
 }
 
+/** Parse weekday-prefixed intervals. Omitted days are closed; an empty schedule is unpublished. */
+export function parseOpeningHours(schedule: string): OpeningHours[] {
+  if (!schedule.trim()) return [];
+  const hours: OpeningHours[] = DAYS.map(day => ({ day }));
+  for (const entry of schedule.split(';')) {
+    const match = /^(Mo|Tu|We|Th|Fr|Sa|Su) (\d{2}:\d{2})[–-](\d{2}:\d{2})$/.exec(entry.trim());
+    if (!match) throw new Error(`Invalid opening hours: ${entry.trim()}`);
+    const [, code, opens, closes] = match;
+    const day = hours.find(value => value.day.startsWith(code))!;
+    if (day.opens) throw new Error(`Opening hours repeat ${day.day}`);
+    Object.assign(day, { opens, closes });
+  }
+  const problems = validateHours(hours);
+  if (problems.length) throw new Error(problems.join('\n'));
+  return hours;
+}
+
 export type OpenState =
   | { open: true; closes: string }
   | { open: false; next?: { day: Day; opens: string; daysAhead: number } };

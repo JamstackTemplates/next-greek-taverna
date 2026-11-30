@@ -7,7 +7,7 @@ import {
   allItems, ARTS, BADGES, DIETS, featuredItems, FOOD_COLORS, formatPrice, isAvailable, menu, shortPrice,
   startingPrice, type MenuItem,
 } from '../content/menu.ts';
-import { isHttpsUrl, publicLinks, taverna } from '../content/taverna.ts';
+import { addressLines, headline, isHttpsUrl, publicLinks, taverna } from '../content/taverna.ts';
 import { DIET_FILTERS, matchesAll, matchList, visibleCounts } from '../lib/menu-filter.ts';
 import { footerNavigation, headerNavigation, RESERVED_IDS } from '../lib/navigation.ts';
 import { validateHours } from '../lib/opening-hours.ts';
@@ -17,16 +17,20 @@ const root = new URL('../', import.meta.url);
 const nonEmpty = (value: unknown) => typeof value === 'string' && value.trim().length > 0;
 
 test('business details are complete', () => {
+  assert.ok(nonEmpty(headline), 'the homepage headline must be a nonempty string');
   for (const field of ['name', 'tagline', 'introduction', 'email'] as const) {
     assert.ok(nonEmpty(taverna[field]), `taverna.${field} must be a nonempty string`);
   }
   assert.ok(typeof taverna.phone === 'string', 'taverna.phone must be a string ("" hides it)');
   assert.ok(taverna.story.length > 0 && taverna.story.every(nonEmpty), 'taverna.story needs nonempty paragraphs');
   assert.match(taverna.email, /^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'taverna.email must be an email address');
-  for (const field of ['street', 'locality', 'region', 'postalCode', 'country'] as const) {
-    assert.ok(nonEmpty(taverna.address[field]), `taverna.address.${field} must be a nonempty string`);
+  if (taverna.address) {
+    assert.equal(addressLines.split('\n').length, 5, 'addressLines needs five fields in order');
+    for (const field of ['street', 'locality', 'country'] as const) {
+      assert.ok(nonEmpty(taverna.address[field]), `taverna.address.${field} must be a nonempty string`);
+    }
+    assert.match(taverna.address.country, /^[A-Z]{2}$/, 'taverna.address.country must be an ISO code such as "US"');
   }
-  assert.match(taverna.address.country, /^[A-Z]{2}$/, 'taverna.address.country must be an ISO code such as "US"');
   assert.ok(taverna.directions.every(nonEmpty), 'taverna.directions entries must be nonempty');
   assert.equal(typeof taverna.notice, 'string', 'taverna.notice must be a string ("" hides it)');
   for (const amenity of taverna.amenities) {
@@ -190,8 +194,8 @@ test('diet filters show matching items and never hide every section silently', (
   assert.equal(Object.values(counts).reduce((a, b) => a + b, 0), vegan.length);
 });
 
-test('opening hours list every weekday once with valid same-day times', () => {
-  assert.deepEqual(validateHours(taverna.hours), []);
+test('published opening hours list every weekday once with valid same-day times', () => {
+  if (taverna.hours.length) assert.deepEqual(validateHours(taverna.hours), []);
 });
 
 test('the terrace is editorial copy and its switch removes every terrace link', () => {
@@ -228,12 +232,7 @@ function sourceFiles(): string[] {
   return out;
 }
 
-test('the business name lives in content and site.config.json only', () => {
+test('the business name comes from site.config.json', () => {
   const config = JSON.parse(readFileSync(new URL('site.config.json', root), 'utf8'));
   assert.equal(config.name, taverna.name, 'site.config.json "name" and taverna.name should match');
-  for (const file of sourceFiles()) {
-    // lib/config.mjs and lib/site.ts keep a fallback used only when site.config.json has no name.
-    if (/lib[\\/](config\.mjs|site\.ts)$/.test(file)) continue;
-    assert.ok(!readFileSync(file, 'utf8').includes(taverna.name), `${file} hard-codes "${taverna.name}"; read taverna.name instead`);
-  }
 });

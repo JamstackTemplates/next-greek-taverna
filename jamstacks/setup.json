@@ -1,0 +1,374 @@
+{
+  "schema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "name",
+      "description",
+      "headline",
+      "introduction",
+      "email"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "title": "Website title",
+        "maxLength": 100
+      },
+      "description": {
+        "type": "string",
+        "title": "Search description",
+        "maxLength": 300,
+        "description": "Used in search and link previews.",
+        "ui": {
+          "widget": "textarea"
+        }
+      },
+      "headline": {
+        "type": "string",
+        "title": "Homepage headline",
+        "maxLength": 120
+      },
+      "introduction": {
+        "type": "string",
+        "title": "Homepage introduction",
+        "maxLength": 500,
+        "description": "Introduce your taverna in your own words.",
+        "ui": {
+          "widget": "textarea"
+        }
+      },
+      "email": {
+        "type": "string",
+        "title": "Public email",
+        "maxLength": 254,
+        "format": "email",
+        "ui": {
+          "autocomplete": "email"
+        }
+      },
+      "phone": {
+        "type": "string",
+        "title": "Public phone",
+        "maxLength": 32,
+        "format": "tel",
+        "ui": {
+          "autocomplete": "tel"
+        }
+      },
+      "address": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "title": "Physical address",
+        "description": "Shown on the public website and used for Google Maps.",
+        "additionalProperties": false,
+        "properties": {
+          "streetAddress": {
+            "type": "string",
+            "title": "Street address",
+            "maxLength": 150,
+            "ui": {
+              "autocomplete": "street-address"
+            }
+          },
+          "addressLocality": {
+            "type": "string",
+            "title": "Town or city",
+            "maxLength": 100,
+            "ui": {
+              "autocomplete": "address-level2"
+            }
+          },
+          "addressRegion": {
+            "type": "string",
+            "title": "Region",
+            "maxLength": 100,
+            "ui": {
+              "autocomplete": "address-level1"
+            }
+          },
+          "postalCode": {
+            "type": "string",
+            "title": "Postcode",
+            "maxLength": 30,
+            "ui": {
+              "autocomplete": "postal-code"
+            }
+          },
+          "addressCountry": {
+            "type": "string",
+            "title": "Country code",
+            "maxLength": 2,
+            "format": "country-code",
+            "ui": {
+              "autocomplete": "country",
+              "placeholder": "US"
+            }
+          }
+        },
+        "required": [
+          "streetAddress",
+          "addressLocality",
+          "addressCountry"
+        ]
+      },
+      "hours": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "title": "Opening hours",
+        "description": "Use 24-hour times such as 09:00–17:00. Leave a day blank if you’re closed.",
+        "additionalProperties": false,
+        "properties": {
+          "monday": {
+            "type": "string",
+            "title": "Monday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          },
+          "tuesday": {
+            "type": "string",
+            "title": "Tuesday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          },
+          "wednesday": {
+            "type": "string",
+            "title": "Wednesday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          },
+          "thursday": {
+            "type": "string",
+            "title": "Thursday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          },
+          "friday": {
+            "type": "string",
+            "title": "Friday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          },
+          "saturday": {
+            "type": "string",
+            "title": "Saturday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          },
+          "sunday": {
+            "type": "string",
+            "title": "Sunday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          }
+        }
+      },
+      "timeZone": {
+        "type": "string",
+        "title": "Time zone",
+        "maxLength": 80,
+        "format": "time-zone",
+        "ui": {
+          "widget": "time-zone"
+        }
+      }
+    }
+  },
+  "files": {
+    "content/taverna.ts": "666188bd1181ce9d13e572b005f47f56750f532c546aebb5be1433065e2a7dfa",
+    "site.config.json": "8a43de41daf2a926f1a927b6551cd46b62bafff194e34772e86fd7afaa6e0ea7"
+  },
+  "bindings": {
+    "name": {
+      "file": "site.config.json",
+      "property": "name"
+    },
+    "description": {
+      "file": "site.config.json",
+      "property": "description"
+    },
+    "headline": {
+      "file": "content/taverna.ts",
+      "find": "\"Good things belong in the middle.\"",
+      "format": "tsValue"
+    },
+    "introduction": {
+      "file": "content/taverna.ts",
+      "find": "\"A neighbourhood Greek taverna for meze, the charcoal grill and long evenings, where plates go in the middle and everyone reaches in.\"",
+      "format": "tsValue"
+    },
+    "email": {
+      "file": "content/taverna.ts",
+      "find": "\"hello@example.com\"",
+      "format": "tsValue"
+    },
+    "phone": {
+      "file": "content/taverna.ts",
+      "find": "\"(212) 555-0146\"",
+      "format": "tsValue"
+    },
+    "address": {
+      "file": "content/taverna.ts",
+      "find": "\"Washington Square Park, Washington Square\\nNew York\\nNY\\n10012\\nUS\"",
+      "format": "tsValue",
+      "capture": {
+        "pattern": "(?<street>[^\\n]+)\\n(?<city>[^\\n]+)\\n(?<region>[^\\n]*)\\n(?<postal>[^\\n]*)\\n(?<country>[A-Z]{2})",
+        "fields": {
+          "streetAddress": "street",
+          "addressLocality": "city",
+          "addressRegion": "region",
+          "postalCode": "postal",
+          "addressCountry": "country"
+        }
+      },
+      "project": {
+        "parts": [
+          {
+            "fields": [
+              "address.streetAddress"
+            ]
+          },
+          "\n",
+          {
+            "fields": [
+              "address.addressLocality"
+            ]
+          },
+          "\n",
+          {
+            "fields": [
+              "address.addressRegion"
+            ]
+          },
+          "\n",
+          {
+            "fields": [
+              "address.postalCode"
+            ]
+          },
+          "\n",
+          {
+            "fields": [
+              "address.addressCountry"
+            ]
+          }
+        ],
+        "unlessEmpty": [
+          "address.streetAddress"
+        ],
+        "empty": ""
+      }
+    },
+    "hours": {
+      "file": "content/taverna.ts",
+      "find": "\"Tu 17:00–22:00; We 17:00–22:00; Th 17:00–22:00; Fr 17:00–23:00; Sa 12:00–23:00; Su 12:00–21:00\"",
+      "format": "tsValue",
+      "capture": {
+        "pattern": "Tu (?<tuesday>[^;]+); We (?<wednesday>[^;]+); Th (?<thursday>[^;]+); Fr (?<friday>[^;]+); Sa (?<saturday>[^;]+); Su (?<sunday>[^;]+)",
+        "fields": {
+          "tuesday": "tuesday",
+          "wednesday": "wednesday",
+          "thursday": "thursday",
+          "friday": "friday",
+          "saturday": "saturday",
+          "sunday": "sunday"
+        }
+      },
+      "project": {
+        "parts": [
+          {
+            "fields": [
+              "hours.monday"
+            ],
+            "prefix": "Mo "
+          },
+          {
+            "fields": [
+              "hours.tuesday"
+            ],
+            "prefix": "Tu "
+          },
+          {
+            "fields": [
+              "hours.wednesday"
+            ],
+            "prefix": "We "
+          },
+          {
+            "fields": [
+              "hours.thursday"
+            ],
+            "prefix": "Th "
+          },
+          {
+            "fields": [
+              "hours.friday"
+            ],
+            "prefix": "Fr "
+          },
+          {
+            "fields": [
+              "hours.saturday"
+            ],
+            "prefix": "Sa "
+          },
+          {
+            "fields": [
+              "hours.sunday"
+            ],
+            "prefix": "Su "
+          }
+        ],
+        "separator": "; "
+      }
+    },
+    "timeZone": {
+      "file": "site.config.json",
+      "property": "timeZone"
+    }
+  },
+  "textReplacements": [
+    {
+      "file": "content/taverna.ts",
+      "whenChanged": [
+        "address"
+      ],
+      "find": "    note: 'Sample location: a public landmark used only to show the map. Replace it with your own address.',\n",
+      "replace": ""
+    },
+    {
+      "file": "content/taverna.ts",
+      "whenChanged": [
+        "address"
+      ],
+      "find": "  directions: [\n    'Sample directions: the park is a short walk from West 4 St–Washington Sq station (A, B, C, D, E, F and M trains).',\n    'From 8 St–NYU station (R and W trains), walk west along 8th Street to the park.',\n    'Replace these lines with your own entrance, step-free access and nearby transit details.',\n  ],",
+      "replace": "  directions: [],"
+    }
+  ]
+}

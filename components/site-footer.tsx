@@ -1,4 +1,4 @@
-import { formatAddress, publicLinks, taverna, telHref } from '../content/taverna';
+import { formatLocality, publicLinks, taverna, telHref } from '../content/taverna';
 import { footerNavigation } from '../lib/navigation';
 import { SiteLink } from './site-link';
 
@@ -6,6 +6,9 @@ import { SiteLink } from './site-link';
 export function SiteFooter() {
   const year = new Date().getFullYear();
   const tel = telHref();
+  const { address, hours, terrace } = taverna;
+  const hasHours = hours.length > 0;
+  const visitLabel = address ? 'Find us' : hasHours ? 'Opening hours' : '';
   return (
     <footer className="site-footer mt-16">
       <div className="wrap border-t-[3px] border-accent pt-8 pb-10">
@@ -13,15 +16,22 @@ export function SiteFooter() {
           <div>
             <p className="font-display text-[1.35rem] font-semibold">{taverna.name}</p>
             <address className="mt-1 text-[.95rem] leading-relaxed text-muted not-italic">
-              {formatAddress()}<br />
-              <SiteLink href="/#find-us" className="text-link">Opening hours &amp; directions</SiteLink>
-              {' · '}<a className="text-link" href={`mailto:${taverna.email}`}>{taverna.email}</a>
+              {address && <>{address.street}, {formatLocality(address)}<br /></>}
+              {visitLabel && (
+                <>
+                  <SiteLink href="/#find-us" className="text-link">
+                    {address ? (hasHours ? 'Opening hours & directions' : 'Directions') : visitLabel}
+                  </SiteLink>
+                  {' · '}
+                </>
+              )}
+              <a className="text-link wrap-anywhere" href={`mailto:${taverna.email}`}>{taverna.email}</a>
               {tel ? <>{' · '}<a className="text-link figures" href={tel}>{taverna.phone}</a></> : null}
             </address>
           </div>
           <nav aria-label="Footer" className="md:justify-self-end">
             <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[.95rem] font-semibold">
-              {footerNavigation(taverna.terrace.enabled).map(item => (
+              {footerNavigation(terrace.enabled, visitLabel).map(item => (
                 <li key={item.href}><SiteLink href={item.href} className="text-ink no-underline hover:text-link hover:underline">{item.label}</SiteLink></li>
               ))}
               {publicLinks.map(link => (

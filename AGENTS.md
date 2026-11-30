@@ -25,21 +25,21 @@ content editing, deployment and the optional Jamstacks contact form.
     and `color`. An unavailable featured dish stays on its plate, marked; never swap in another item silently.
   - `extras` (explicit small additions with prices) and `notes` (diet legend, sharing guidance, kitchen
     cross-contact note, the 21+ alcohol note). Diet markers describe ingredients, never an allergen-free kitchen.
-- `content/taverna.ts` owns the name, tagline, introduction, story, email, phone, address (with a `note`),
+- `content/taverna.ts` owns the headline, tagline, introduction, story, email, phone, address (with a `note`),
   directions, opening hours, notice, amenities ("How we share"), FAQs, profile links, the `terrace` object and the
   `contact` page copy.
+  - The setup literals are `headline`, `introduction`, `publicEmail`, `publicPhone`, `addressLines` and
+    `openingSchedule`. Keep the literals in JSON syntax and refresh the setup hashes after editing reviewed files.
   - `terrace.enabled: false` removes the terrace section and every terrace link (the header then has two items).
     Terrace copy is editorial: never infer availability from dates, hours, weather or theme.
-  - Hours are seven entries, Monday first, with one same-day `opens`/`closes` pair or neither (closed). Overnight and
-    split ranges are rejected by the tests; supporting them means extending `lib/opening-hours.ts`, the structured
-    data and the tests together.
+  - Write one same-day interval per open day in `openingSchedule`, such as `Tu 17:00–22:00; Sa 12:00–23:00`.
+    Omitted days are closed. An empty schedule hides the hours.
 - Navigation lives in `lib/navigation.ts`; link to `#terrace` only through it.
 - Ids are unique, lowercase and hyphenated, and are page anchors (`/menu/#tzatziki`). Section, item, FAQ
   (`faq-<id>`) and amenity ids share one namespace with the reserved page anchors in `lib/navigation.ts`.
-- The business name lives in two places: `taverna.name` in `content/taverna.ts` and `name` in `site.config.json`.
+- The business name, search description and IANA time zone come from `site.config.json`.
 - Use the existing drawings and colour tokens instead of adding image files. A new food colour is a token plus an
   entry in `FoodColor`; a new silhouette is a drawing in `components/plate-art.tsx` plus an `Art` value, with tests.
-- Content never goes in `site.config.json`: Jamstacks may rewrite it. The IANA `timeZone` does live there.
 - Text is rendered as plain text. Don't invent reviews, awards, history, suppliers or availability.
 
 ## Styling (Tailwind CSS v4)
@@ -106,8 +106,8 @@ from actual deployments or delivered contact messages.
 
 ## Template publishing assets
 
-- `jamstacks/` holds optional source-template metadata (`config.json`), capture evidence (`screenshots.json`), the
-  gallery JPEGs and `config.test.mjs`.
+- `jamstacks/` holds source-template metadata (`config.json`), the portal setup contract (`setup.json`), sample
+  setup answers (`setup.test.json`), capture evidence (`screenshots.json`), the gallery JPEGs and `config.test.mjs`.
 - Run `node --test jamstacks/config.test.mjs` only when maintaining the source template.
 - Customer websites can delete the whole folder. Website code, normal tests, builds and the Pages workflow must never
   import or read it; keep `site.config.json`, the embed integration and the workflow outside it.

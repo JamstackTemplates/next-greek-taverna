@@ -38,13 +38,13 @@ No account, API key or network service is needed to build. Fonts come from npm a
 | File | What to change |
 | --- | --- |
 | [content/menu.ts](content/menu.ts) | Sections, dishes and drinks, prices and portions, diet markers, badges, availability, the four featured dishes, extras, notes, currency |
-| [content/taverna.ts](content/taverna.ts) | Name, tagline, introduction, story, email, phone, address and its note, directions, opening hours, notice, "How we share" points, FAQs, profile links, the terrace and Contact page copy |
+| [content/taverna.ts](content/taverna.ts) | Homepage headline and introduction, tagline, story, email, phone, address and its note, directions, opening hours, notice, "How we share" points, FAQs, profile links, the terrace and Contact page copy |
 | [app/tailwind.input.css](app/tailwind.input.css) | Colours, fonts and other customizations |
-| `public/og.png` | 1200×630 social preview image |
+| `public/og.png` | 1200×630 social preview image featuring the shared-table illustration |
 | `app/icon.svg` | Browser tab icon |
 | [site.config.json](site.config.json) | Site name and description, domain, time zone and public Jamstacks settings |
 
-**Renaming the business** is a two-line change: `name` in `content/taverna.ts` and `name` in `site.config.json`. Page titles, the header, footer and structured data all read it from there.
+Change `name` in `site.config.json` to rename the business. Page titles, the header, footer and structured data read it from there.
 
 ### A menu item
 
@@ -78,21 +78,19 @@ All terrace copy is in `taverna.terrace`: `title`, `description`, `seasonNote` (
 
 ### Hours, status and time zone
 
-`hours` in `content/taverna.ts` lists every day once, Monday first, in 24-hour local time:
+`openingSchedule` in `content/taverna.ts` lists open days in 24-hour local time. Use weekday codes `Mo`, `Tu`, `We`, `Th`, `Fr`, `Sa` and `Su`.
 
 ```ts
-{ day: 'Monday' },                                   // closed: no times
-{ day: 'Tuesday', opens: '17:00', closes: '22:00' },
-{ day: 'Saturday', opens: '12:00', closes: '23:00' },
+export const openingSchedule: string = "Tu 17:00–22:00; Sa 12:00–23:00";
 ```
 
-Each day has one interval that closes later the same day. Closing after midnight and split lunch/dinner days are rejected by the tests rather than shown wrongly; supporting them means changing `lib/opening-hours.ts`, the structured data and the tests together.
+Each day has one interval that closes later the same day. Omitted days are shown as closed. An empty schedule hides the hours table and opening status.
 
 Your time zone is `timeZone` in [site.config.json](site.config.json), an IANA name such as `America/New_York`. The visitor's browser works out the status from *your* clock and refreshes it every minute: "Open now · until 10pm", "Closed · opens today at 5pm" or "Closed · opens Tuesday at 5pm". "Times shown in Eastern Time" appears beside the hours. The built files never contain a time-dependent claim: before JavaScript runs, without it, or without a valid time zone, the status says "See opening hours." Hours are opening hours only, not a promise of a table, the terrace or a last kitchen order. Use `notice` for one-off messages such as holiday hours; leave it `''` to hide it.
 
 ### Location and map
 
-Find us, the map and the "Get directions" and "Open in Google Maps" buttons all come from `address` in `content/taverna.ts`. The `note` under the address currently says it's a sample location; replace it with your cross streets or a landmark.
+Find us, the map and the map links all come from `addressLines` in `content/taverna.ts`. The five lines hold the street, town or city, region, postcode and two-letter country code. Use `\n` between fields and keep the separator for each blank field. An empty string hides the address and map. Edit `note` and `directions` if you want to show cross streets or landmarks.
 
 The links use Google's documented [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started), and the map uses Google's keyless embed (the `google.com/maps/embed?pb=…` form that `maps?q=…&output=embed` redirects to). Neither needs an account or key. For Google's officially supported option, create a [Maps Embed API](https://developers.google.com/maps/documentation/embed/get-started) key restricted to your domain and change `mapEmbedUrl` in [lib/maps.ts](lib/maps.ts). The map is lazy-loaded, may set Google cookies, is softened in dark mode by `--map-filter` and is hidden when printing.
 
@@ -113,7 +111,7 @@ The footer ends with "with ❤️ [jamstacks.net](https://jamstacks.net)", an or
 
 ## Configuration
 
-`site.config.json` holds public deployment settings only. Jamstacks may rewrite it when it sets up a repository for you; it never touches `content/`.
+`site.config.json` holds the business name, search description, time zone and public deployment settings. When you create a site in Jamstacks, the setup form also fills in the homepage headline, introduction, contact details, address and hours in `content/taverna.ts`.
 
 ```json
 {
@@ -220,7 +218,7 @@ jamstacks/              optional template publishing metadata and gallery captur
 
 ## Before publishing your website
 
-- Replace Blue Quince (in `content/taverna.ts` and `site.config.json`), the story, address and its sample-location note, directions, email, phone, menu, prices, diet markers, FAQs, terrace copy and profile links with your own. Check the name isn't already used by another business near you.
+- Review the business details in `site.config.json` and `content/taverna.ts`. Replace the sample story, menu, prices, diet markers, FAQs, terrace copy and profile links with your own.
 - Set your real hours and `timeZone`, and check the status on the home page.
 - Replace the demo `domain` in `site.config.json` with your own, and update the description, icon and social image.
 - Run `npm run check`, plus a project-path build if you use a repository URL.
@@ -235,6 +233,8 @@ jamstacks/              optional template publishing metadata and gallery captur
 
 ```text
 jamstacks/config.json       template metadata and screenshot paths
+jamstacks/setup.json        portal setup schema and source bindings
+jamstacks/setup.test.json   sample answers for a test transform
 jamstacks/screenshots.json  capture viewport, hashes and sizes
 jamstacks/home-light.jpg    light homepage preview
 jamstacks/home-dark.jpg     dark homepage preview

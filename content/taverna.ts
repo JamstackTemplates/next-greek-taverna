@@ -1,23 +1,19 @@
 // Taverna details. Edit this file to make the website yours.
-// Everything here is placeholder content for a fictitious taverna, Blue Quince. The sample address is
-// a public landmark (Washington Square Park, New York) used only so the map has something to show;
-// no restaurant operates there. Replace it with your own address.
-// Plain strings only: text is rendered as text, never as HTML.
-
-import type { OpeningHours } from '../lib/opening-hours';
+import config from '../site.config.json' with { type: 'json' };
+import { parseOpeningHours, type OpeningHours } from '../lib/opening-hours.ts';
 
 export type { Day, OpeningHours } from '../lib/opening-hours';
 
 export interface Address {
   /** Street line, e.g. "112 Example Street". */
   street: string;
-  /** Town or city, e.g. "New York". */
+  /** Town or city. */
   locality: string;
-  /** State, county or region, e.g. "NY". */
+  /** State, county or region. */
   region: string;
-  /** Postal or ZIP code, e.g. "10012". */
+  /** Postal or ZIP code. */
   postalCode: string;
-  /** ISO 3166-1 alpha-2 country code, e.g. "US". */
+  /** ISO 3166-1 alpha-2 country code. */
   country: string;
   /** Optional landmark or cross streets shown under the address. Leave out or '' to hide it. */
   note?: string;
@@ -82,7 +78,7 @@ export interface ContactCopy {
 }
 
 export interface Taverna {
-  /** Business name. Also `name` in site.config.json: renaming is those two lines. */
+  /** Business name from site.config.json. */
   name: string;
   /** Short descriptor under the name, e.g. "Greek taverna". */
   tagline: string;
@@ -92,13 +88,13 @@ export interface Taverna {
   story: string[];
   /** Public contact address. Choose an address you are happy to publish. */
   email: string;
-  /** Public phone number as written for people, e.g. "(212) 555-0146". Set to '' to hide calling links. */
+  /** Public phone number as written for people. Set to '' to hide calling links. */
   phone: string;
   /** Postal address used by Find us, the map, directions links and structured data. */
-  address: Address;
+  address: Address | null;
   /** How to find you: walking routes, transit, landmarks. */
   directions: string[];
-  /** Seven entries, Monday to Sunday, in the time zone set by `timeZone` in site.config.json. */
+  /** Seven entries in the configured time zone, or an empty list when hours are unpublished. */
   hours: OpeningHours[];
   /** Optional one-off notice such as holiday hours. Set to '' to hide it. */
   notice: string;
@@ -114,39 +110,40 @@ export interface Taverna {
   contact: ContactCopy;
 }
 
+export const headline: string = "Good things belong in the middle.";
+export const introduction: string = "A neighbourhood Greek taverna for meze, the charcoal grill and long evenings, where plates go in the middle and everyone reaches in.";
+export const publicEmail: string = "hello@example.com";
+export const publicPhone: string = "(212) 555-0146";
+// One field per line: street, locality, region, postcode and country code. Keep blank lines for omitted fields.
+export const addressLines: string = "Washington Square Park, Washington Square\nNew York\nNY\n10012\nUS";
+export const openingSchedule: string = "Tu 17:00–22:00; We 17:00–22:00; Th 17:00–22:00; Fr 17:00–23:00; Sa 12:00–23:00; Su 12:00–21:00";
+
+const [street, locality, region, postalCode, country] = addressLines.split('\n');
+
 export const taverna: Taverna = {
-  name: 'Blue Quince',
+  name: config.name,
   tagline: 'Greek taverna',
-  introduction:
-    'A neighbourhood Greek taverna for meze, the charcoal grill and long evenings, where plates go in the middle and everyone reaches in.',
+  introduction,
   story: [
     'The menu is built for sharing: cold meze to start, salads and vegetables alongside, then whatever comes off the grill, passed around until the plates are clean.',
     'We cook with plenty of olive oil, lemon and oregano, bake our pita through the evening and keep the drinks simple, so the table can stay a while.',
   ],
-  email: 'hello@example.com',
-  phone: '(212) 555-0146',
-  address: {
-    street: 'Washington Square Park, Washington Square',
-    locality: 'New York',
-    region: 'NY',
-    postalCode: '10012',
-    country: 'US',
+  email: publicEmail,
+  phone: publicPhone,
+  address: addressLines ? {
+    street,
+    locality,
+    region,
+    postalCode,
+    country,
     note: 'Sample location: a public landmark used only to show the map. Replace it with your own address.',
-  },
+  } : null,
   directions: [
     'Sample directions: the park is a short walk from West 4 St–Washington Sq station (A, B, C, D, E, F and M trains).',
     'From 8 St–NYU station (R and W trains), walk west along 8th Street to the park.',
     'Replace these lines with your own entrance, step-free access and nearby transit details.',
   ],
-  hours: [
-    { day: 'Monday' },
-    { day: 'Tuesday', opens: '17:00', closes: '22:00' },
-    { day: 'Wednesday', opens: '17:00', closes: '22:00' },
-    { day: 'Thursday', opens: '17:00', closes: '22:00' },
-    { day: 'Friday', opens: '17:00', closes: '23:00' },
-    { day: 'Saturday', opens: '12:00', closes: '23:00' },
-    { day: 'Sunday', opens: '12:00', closes: '21:00' },
-  ],
+  hours: parseOpeningHours(openingSchedule),
   notice: '',
   amenities: [
     { id: 'plates-for-the-middle', icon: 'sharing', title: 'Plates for the middle', detail: 'Order a few meze and a salad, then add from the grill as you go.' },
@@ -182,7 +179,7 @@ export const taverna: Taverna = {
     {
       id: 'enquiries-and-takeaway',
       question: 'How do we enquire, or ask about takeaway?',
-      answer: 'Use the enquiry page or email us, and call for anything time-sensitive. We do not take orders or payments through the website; sending a message does not place an order.',
+      answer: `Use the enquiry page or email us${publicPhone ? ', and call for anything time-sensitive' : ''}. We do not take orders or payments through the website; sending a message does not place an order.`,
     },
   ],
   links: [
@@ -226,8 +223,13 @@ export function isHttpsUrl(value: string): boolean {
 }
 
 /** Single-line postal address, used for the map and directions. */
-export function formatAddress(address: Address = taverna.address): string {
-  return `${address.street}, ${address.locality}, ${address.region} ${address.postalCode}`;
+export function formatAddress(address: Address | null = taverna.address): string {
+  return address ? [address.street, formatLocality(address), address.country].filter(Boolean).join(', ') : '';
+}
+
+/** City line for the visible address. */
+export function formatLocality(address: Address): string {
+  return [address.locality, [address.region, address.postalCode].filter(Boolean).join(' ')].filter(Boolean).join(', ');
 }
 
 /** "tel:" href for the public phone number, or '' when there is none. */

@@ -11,7 +11,7 @@ import { absoluteUrl } from './paths';
 export function restaurantStructuredData() {
   const url = absoluteUrl('/');
   const { address } = taverna;
-  const postalAddress = Object.fromEntries(Object.entries({
+  const postalAddress = address && Object.fromEntries(Object.entries({
     '@type': 'PostalAddress',
     streetAddress: address.street,
     addressLocality: address.locality,
@@ -20,6 +20,12 @@ export function restaurantStructuredData() {
     addressCountry: address.country,
   }).filter(([, value]) => value.trim() !== ''));
   const sameAs = taverna.links.filter(link => isHttpsUrl(link.url)).map(link => link.url.trim());
+  const openingHoursSpecification = taverna.hours.filter(isOpenDay).map(entry => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: `https://schema.org/${entry.day}`,
+    opens: entry.opens,
+    closes: entry.closes,
+  }));
 
   return {
     '@context': 'https://schema.org',
@@ -31,13 +37,8 @@ export function restaurantStructuredData() {
     ...(taverna.phone ? { telephone: taverna.phone } : {}),
     servesCuisine: ['Greek', 'Mediterranean'],
     currenciesAccepted: menu.currency,
-    address: postalAddress,
-    openingHoursSpecification: taverna.hours.filter(isOpenDay).map(entry => ({
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: `https://schema.org/${entry.day}`,
-      opens: entry.opens,
-      closes: entry.closes,
-    })),
+    ...(postalAddress ? { address: postalAddress } : {}),
+    ...(openingHoursSpecification.length ? { openingHoursSpecification } : {}),
     ...(sameAs.length ? { sameAs } : {}),
   };
 }

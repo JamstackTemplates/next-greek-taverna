@@ -16,9 +16,9 @@ export function SiteHeader() {
             <path d="M20 13 C25 13 27 18 26 22 C25 27 22 28 20 28 C17 28 14 26 14 21 C14 17 16 13 20 13 Z" fill="var(--lemon)" />
             <path d="M20 13 C20 10 22 8 25 8" fill="none" stroke="var(--olive)" strokeWidth="1.6" strokeLinecap="round" />
           </svg>
-          <span className="grid leading-none">
-            <span className="font-display text-[1.06rem] font-semibold whitespace-nowrap sm:text-[1.3rem]">{taverna.name}</span>
-            <span className="mt-1 text-[.6rem] font-semibold tracking-[.18em] whitespace-nowrap text-olive uppercase sm:text-[.68rem]">{taverna.tagline}</span>
+          <span className="grid min-w-0 py-1 leading-none">
+            <span className="wrap-anywhere font-display text-[1.06rem] font-semibold sm:text-[1.3rem]">{taverna.name}</span>
+            <span className="mt-1 text-[.6rem] font-semibold tracking-[.18em] text-olive uppercase sm:text-[.68rem]">{taverna.tagline}</span>
           </span>
         </SiteLink>
         <div className="flex items-center gap-1 sm:gap-3 print:hidden">

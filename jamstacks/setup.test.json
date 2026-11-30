@@ -1,0 +1,28 @@
+{
+  "domain": "axios-fig.example",
+  "values": {
+    "name": "Áxios & Fig",
+    "description": "Greek cooking in Carlton, with wood-fired seafood, whipped feta and bright salads. Browse the menu and send an enquiry for your next visit.",
+    "headline": "Pull up a chair. Stay for dessert.",
+    "introduction": "Come for wood-fired prawns and crisp zucchini with whipped feta. Linger over a slice of warm orange cake and a pot of mountain tea.",
+    "email": "hi@axios-fig.example",
+    "phone": "(03) 5550 0134",
+    "address": {
+      "streetAddress": "Shop 2, 36 Myrtle Lane, Mayflower Court",
+      "addressLocality": "Carlton",
+      "addressRegion": "VIC",
+      "postalCode": "3053",
+      "addressCountry": "AU"
+    },
+    "hours": {
+      "monday": "11:30–15:00",
+      "tuesday": "11:30–15:00",
+      "wednesday": "11:30–15:00",
+      "thursday": "18:30–21:30",
+      "friday": "18:30–22:30",
+      "saturday": "",
+      "sunday": ""
+    },
+    "timeZone": "Australia/Melbourne"
+  }
+}

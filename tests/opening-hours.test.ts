@@ -2,13 +2,12 @@
 // test runner's clock or time zone.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { taverna } from '../content/taverna.ts';
 import {
-  describeState, formatTime, groupedHours, NEUTRAL_STATUS, openState, statusAt, toMinutes, validateHours,
+  describeState, formatTime, groupedHours, NEUTRAL_STATUS, openState, parseOpeningHours, statusAt, toMinutes, validateHours,
   zonedNow, type Day, type OpeningHours,
 } from '../lib/opening-hours.ts';
 
-const hours = taverna.hours;
+const hours = parseOpeningHours('Tu 17:00–22:00; We 17:00–22:00; Th 17:00–22:00; Fr 17:00–23:00; Sa 12:00–23:00; Su 12:00–21:00');
 const at = (day: Day, time: string) => describeState(openState(day, toMinutes(time), hours));
 const NY = 'America/New_York';
 
@@ -20,6 +19,7 @@ test('times format for people', () => {
 });
 
 test('the week is grouped for the hours table', () => {
+  assert.deepEqual(parseOpeningHours(''), []);
   assert.deepEqual(groupedHours(hours), [
     { label: 'Monday', hours: 'Closed' },
     { label: 'Tue – Thu', hours: '5pm – 10pm' },
